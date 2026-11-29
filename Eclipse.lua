@@ -3796,7 +3796,7 @@ function library:init()
         syn.protect_gui(screenGui)
     end
     screenGui.Parent = game:GetService('CoreGui')
-    screenGui.Enabled = true
+    screenGui.Enabled = false
     self.screenGui = screenGui
 
     utility:Instance('ImageButton', {
@@ -4055,7 +4055,7 @@ function library:init()
 
             table.insert(self.values, value)
 
-            local vz = self.zindexOrder.indicator
+            local vz = library.zindexOrder.indicator
             local valueObjects = value.objects
 
             valueObjects.background = utility:Draw('Square', {
