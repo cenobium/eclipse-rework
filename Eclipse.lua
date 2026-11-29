@@ -399,7 +399,7 @@ do
 
     function Render:Refresh(drawing)
         Render:Visibility(drawing)
-        for _, child in next, drawing.Children do
+        for child in next, drawing.Children do
             Render:Refresh(child)
         end
     end
@@ -457,13 +457,13 @@ do
 
         Render:Visibility(drawing)
 
-        for _, child in next, drawing.Children do
+        for child in next, drawing.Children do
             Render:Layout(child)
         end
     end
 
     function Render:Remove(drawing)
-        for _, child in next, drawing.Children do
+        for child in next, drawing.Children do
             Render:Remove(child)
         end
 
@@ -556,9 +556,25 @@ do
 
     drawMeta.__index = function(self, key)
         local state = rawget(self, '_')
+
         if state then
-            return state[key]
+            local value = state[key]
+            if value ~= nil then
+                return value
+            end
         end
+
+        local object = rawget(self, 'Object')
+
+        if object then
+            local ok, value = pcall(function()
+                return object[key]
+            end)
+            if ok then
+                return value
+            end
+        end
+
         return nil
     end
 
@@ -1514,14 +1530,16 @@ function library.NewWindow(data)
                     local holdConnection
                     local name = 'NONE'
 
-                    function bind:SetBind(keybind)
+                    function bind:SetBind(keybind, quiet)
                         if holdConnection then
                             holdConnection:Disconnect()
                             holdConnection = nil
                             if bind.flag then
                                 library.flags[bind.flag] = false
                             end
-                            bind.callback(false)
+                            if not quiet then
+                                bind.callback(false)
+                            end
                         end
 
                         name = 'NONE'
@@ -1533,7 +1551,9 @@ function library.NewWindow(data)
                             if self.flag then
                                 library.flags[self.flag] = true
                             end
-                            self.callback(true)
+                            if not quiet then
+                                self.callback(true)
+                            end
                             self:SetKeyText('NONE')
                             return
                         end
@@ -1543,8 +1563,10 @@ function library.NewWindow(data)
                         if self.flag then
                             library.flags[self.flag] = false
                         end
-                        self.callback(false)
-                        self.keycallback(self.bind)
+                        if not quiet then
+                            self.callback(false)
+                            self.keycallback(self.bind)
+                        end
                         self:SetKeyText(name)
                         bindObjects.keyText.ThemeColor = bindObjects.holder._.Hover and 'Accent' or 'Option Text 3'
                     end
@@ -1607,7 +1629,7 @@ function library.NewWindow(data)
                     end)
 
                     bindTooltip(bind)
-                    bind:SetBind(bind.bind)
+                    bind:SetBind(bind.bind, true)
                     self:UpdateOptions()
                     return bind
                 end
@@ -2846,14 +2868,16 @@ function library.NewWindow(data)
 
                 local holdConnection
 
-                function bind:SetBind(keybind)
+                function bind:SetBind(keybind, quiet)
                     if holdConnection then
                         holdConnection:Disconnect()
                         holdConnection = nil
                         if bind.flag then
                             library.flags[bind.flag] = false
                         end
-                        bind.callback(false)
+                        if not quiet then
+                            bind.callback(false)
+                        end
                     end
 
                     local name = 'NONE'
@@ -2865,7 +2889,9 @@ function library.NewWindow(data)
                         if self.flag then
                             library.flags[self.flag] = true
                         end
-                        self.callback(true)
+                        if not quiet then
+                            self.callback(true)
+                        end
                         self:SetKeyText('NONE')
                         return
                     end
@@ -2875,8 +2901,10 @@ function library.NewWindow(data)
                     if self.flag then
                         library.flags[self.flag] = false
                     end
-                    self.callback(false)
-                    self.keycallback(self.bind)
+                    if not quiet then
+                        self.callback(false)
+                        self.keycallback(self.bind)
+                    end
                     self:SetKeyText(name)
                     objs.keyText.ThemeColor = objs.holder._.Hover and 'Accent' or 'Option Text 3'
                 end
@@ -2938,7 +2966,7 @@ function library.NewWindow(data)
 
                 bindTooltip(bind)
                 bind:SetText(bind.text)
-                bind:SetBind(bind.bind)
+                bind:SetBind(bind.bind, true)
                 self:UpdateOptions()
                 return bind
             end
