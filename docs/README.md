@@ -20,7 +20,7 @@ local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cenob
 Library:init()
 ```
 
-The menu starts closed, so loading the library never takes over the screen. `Library:SetOpen(true)` opens it, the default toggle key is `End` (`Library.toggleKey`), and `Library:Unload()` closes and removes everything, including the ScreenGui and the movement freeze.
+The menu opens on the first run, so it works on phones where there is no keyboard. `Library:SetOpen(false)` hides it, the default toggle key is `End` (`Library.toggleKey`), and `Library:Unload()` closes and removes everything, including the ScreenGui and the movement freeze.
 
 `cheatname`, `gamename` and `fileext` decide the config folder and the watermark text. `Library:init()` builds the ScreenGui, cursor, tooltips, watermark, indicators and input hooks, and is safe to call twice. The library also lands in `getgenv().eclipse`.
 
@@ -78,6 +78,8 @@ local Extra = Main:AddSection("Extra", 2)
 ## Controls
 
 Every control takes `text`, `flag`, `tooltip`, `order`, `enabled`, `callback` and returns itself, so calls chain.
+
+Touch taps count as clicks, touch drags move sliders and the window header, and the pointer position is shared, so the same script drives phones and PC without changes.
 
 ### Toggle
 
@@ -174,7 +176,7 @@ General:AddBind({
 })
 ```
 
-`mode = "toggle"` flips on press, `mode = "hold"` fires every frame while held. `nomouse` blocks mouse buttons from being bound.
+`mode = "toggle"` flips on press, `mode = "hold"` fires every frame while held. `nomouse` blocks mouse buttons from being bound. Setting a bind while building the menu does not run its callback, only a real key press does.
 
 ### List
 
@@ -273,6 +275,7 @@ Presets: Default, Midnight, Nekocheat, Nekocheat Blue, Fatality, Gamesense, Twit
 | GetConfig, SaveConfig, LoadConfig | `Library:GetConfig(name)` etc | config folder IO |
 | GetFlag, SetFlag | `Library:GetFlag(flag)`, `Library:SetFlag(flag, value)` | new |
 | LocalPlayer | `Library.LocalPlayer` | new shortcut |
+| pointer | `Library.pointer` | new, last pointer position |
 | metrics | `Library.metrics` | layout constants |
 | bounds | `Library.bounds` | viewport clamping |
 | Render | `Library.Render` | renderer |
@@ -309,7 +312,7 @@ Presets: Default, Midnight, Nekocheat, Nekocheat Blue, Fatality, Gamesense, Twit
 | separator | `SetText` |
 | color | `SetColor(Color3, nocallback)`, `SetTrans(number, nocallback)`, `SetOpen(bool)`, `SetText` |
 | box | `SetInput(str, nocallback)`, `SetText`, `CaptureFocus(clear)`, `ReleaseFocus(apply)` |
-| bind | `SetBind(keybind)`, `SetKeyText(str)`, `SetText` |
+| bind | `SetBind(keybind, quiet)`, `SetKeyText(str)`, `SetText` |
 | list | `Select(value, nocallback)`, `AddValue`, `RemoveValue`, `ClearValues`, `SetText` |
 | text | `SetText` |
 
@@ -327,7 +330,7 @@ Values expose `SetValue(str)`, `SetKey(str)`, `SetEnabled(bool)`, `Remove()`.
 
 `Render:New(class, properties)`, `Render:Layout(drawing)`, `Render:Visibility(drawing)`, `Render:Refresh(drawing)`, `Render:Remove(drawing)`.
 
-Drawings accept any Drawing property by assignment. `ThemeColor` and `ThemeColorOffset` map to palette entries, `Clip` turns a square into a clip volume for its children, `Parent` reparents and relayouts.
+Drawings accept any Drawing property by assignment. Reading a property returns the internal state first and the Drawing object after that. `ThemeColor` and `ThemeColorOffset` map to palette entries, `Clip` turns a square into a clip volume for its children, `Parent` reparents and relayouts.
 
 ## Assets
 
