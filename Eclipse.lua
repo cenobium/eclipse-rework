@@ -3614,6 +3614,14 @@ function library.NewWindow(data)
 end
 function library:Unload()
     library.unloaded:Fire()
+    ActionService:UnbindAction('EclipseFreezeMovement')
+
+    if self.screenGui then
+        pcall(function()
+            self.screenGui:Destroy()
+        end)
+        self.screenGui = nil
+    end
     for _, connection in next, self.connections do
         connection:Disconnect()
     end
@@ -3789,6 +3797,7 @@ function library:init()
     end
     screenGui.Parent = game:GetService('CoreGui')
     screenGui.Enabled = true
+    self.screenGui = screenGui
 
     utility:Instance('ImageButton', {
         Parent = screenGui,
@@ -4448,7 +4457,7 @@ function library:init()
 
     self:UpdateThemeColors()
     self.hasInit = true
-    self:SetOpen(true)
+    self:SetOpen(false)
 end
 
 function library:CreateSettingsTab(menu)
