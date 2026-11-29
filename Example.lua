@@ -195,4 +195,4 @@ safe:AddBind({
     end,
 })
 
-library:SendNotification('Eclipse loaded', 3)
+library:SendNotification('Eclipse loaded, press RightShift', 4)
