@@ -1,4 +1,4 @@
-local library = loadstring(game:HttpGet('https://raw.githubusercontent.com/cenobium/eclipse-rework/main/src/Eclipse.lua'))({
+local library = loadstring(game:HttpGet('https://raw.githubusercontent.com/cenobium/eclipse-rework/main/Eclipse.lua'))({
     cheatname = 'Example',
     gamename = 'Da Hood',
 })
