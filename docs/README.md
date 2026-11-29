@@ -20,6 +20,8 @@ local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cenob
 Library:init()
 ```
 
+The menu starts closed, so loading the library never takes over the screen. `Library:SetOpen(true)` opens it, the default toggle key is `End` (`Library.toggleKey`), and `Library:Unload()` closes and removes everything, including the ScreenGui and the movement freeze.
+
 `cheatname`, `gamename` and `fileext` decide the config folder and the watermark text. `Library:init()` builds the ScreenGui, cursor, tooltips, watermark, indicators and input hooks, and is safe to call twice. The library also lands in `getgenv().eclipse`.
 
 ## Window
