@@ -735,11 +735,29 @@ local function bindSliderInput(slider)
     end)
 end
 
+local function fitToViewport(requested)
+    local viewport = workspace.CurrentCamera.ViewportSize
+    local width = requested.X.Scale ~= 0 and viewport.X * requested.X.Scale or requested.X.Offset
+    local height = requested.Y.Scale ~= 0 and viewport.Y * requested.Y.Scale or requested.Y.Offset
+    local maxWidth = math.max(240, viewport.X - 40)
+    local maxHeight = math.max(160, viewport.Y - 40)
+    local scale = math.min(1, maxWidth / width, maxHeight / height)
+
+    if scale < 1 then
+        width = floor(width * scale)
+        height = floor(height * scale)
+    end
+
+    return ud2(0, width, 0, height)
+end
+
 function library.NewWindow(data)
+    local size = fitToViewport(data.size or ud2(0, M.width, 0, M.height))
+
     local window = {
         title = data.title or '',
-        size = data.size or ud2(0, M.width, 0, M.height),
-        position = data.position or ud2(0.5, -M.width / 2, 0.5, -M.height / 2),
+        size = size,
+        position = data.position or ud2(0.5, -size.X.Offset / 2, 0.5, -size.Y.Offset / 2),
         tabs = {},
         selectedTab = nil,
         open = false,
@@ -3827,14 +3845,6 @@ function library:init()
     screenGui.Parent = game:GetService('CoreGui')
     screenGui.Enabled = false
     self.screenGui = screenGui
-
-    utility:Instance('ImageButton', {
-        Parent = screenGui,
-        Size = ud2(1, 0, 1, 0),
-        Transparency = 1,
-        Modal = true,
-        ZIndex = 999999999,
-    })
 
     utility:Connection(library.unloaded, function()
         screenGui:Destroy()
