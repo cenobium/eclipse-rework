@@ -211,7 +211,7 @@ local button1down, button1up, mousemove, wheel = library.button1down, library.bu
 local mb1down = false
 
 local utility = library.utility
-local Render
+local Render = {}
 
 do
     function utility:Connection(signal, func)
@@ -553,7 +553,11 @@ do
         pcall(function() drawing.Object[key] = value end)
     end
 
-    drawMeta.__index = function()
+    drawMeta.__index = function(self, key)
+        local state = rawget(self, '_')
+        if state then
+            return state[key]
+        end
         return nil
     end
 
@@ -3764,6 +3768,9 @@ function library:init()
 
     for name, url in next, self.images do
         pcall(function()
+            if typeof(url) ~= 'string' or url:sub(1, 4) ~= 'http' then
+                return
+            end
             local cachePath = self.cheatname .. '/assets/' .. name .. '.oh'
             if not (isfile and isfile(cachePath)) then
                 if writefile then
@@ -4416,7 +4423,10 @@ function library:init()
     local lastRefresh = tick()
     utility:Connection(RunService.RenderStepped, function(step)
         library.stats.fps = floor(1 / step)
-        library.stats.ping = stats.Network.ServerStatsItem['Data Ping']:GetValue()
+        local pingItem = stats.Network.ServerStatsItem['Data Ping']
+        if pingItem then
+            library.stats.ping = pingItem:GetValue()
+        end
         library.stats.sendkbps = stats.DataSendKbps
         library.stats.receivekbps = stats.DataReceiveKbps
 
