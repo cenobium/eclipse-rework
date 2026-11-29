@@ -127,6 +127,7 @@ local library = {
     fileext = startupArgs.fileext or '.txt',
     bounds = true,
     LocalPlayer = LocalPlayer,
+    pointer = nil,
     draggingSlider = nil,
     CurrentTooltip = nil,
 }
@@ -314,7 +315,7 @@ do
     end
 
     function utility:MouseOver(object)
-        local mouse = InputService:GetMouseLocation()
+        local mouse = library.pointer or InputService:GetMouseLocation()
         local size = object.Size or object.TextBounds
         return (
             mouse.X >= object.Position.X and mouse.Y >= object.Position.Y and
@@ -3816,11 +3817,11 @@ function library:init()
     self.cursor1.Visible = false
     self.cursor2.Visible = false
 
-    local function updateCursor()
+    local function updateCursor(position)
         self.cursor1.Visible = self.open
         self.cursor2.Visible = self.open
         if self.open then
-            local position = InputService:GetMouseLocation()
+            position = position or library.pointer or InputService:GetMouseLocation()
             self.cursor1.PointA = position
             self.cursor1.PointB = position + v2(14, 4)
             self.cursor1.PointC = position + v2(4, 14)
@@ -3828,6 +3829,17 @@ function library:init()
             self.cursor2.PointB = position + v2(15, 5)
             self.cursor2.PointC = position + v2(5, 15)
         end
+    end
+
+    library.pointer = InputService:GetMouseLocation()
+
+    local function pointerOf(input)
+        local inputType = input.UserInputType
+        if inputType == Enum.UserInputType.MouseMovement or inputType == Enum.UserInputType.MouseButton1 or inputType == Enum.UserInputType.MouseButton2 or inputType == Enum.UserInputType.Touch then
+            library.pointer = v2(input.Position.X, input.Position.Y)
+            return library.pointer
+        end
+        return library.pointer or InputService:GetMouseLocation()
     end
 
     function self:SetOpen(bool)
@@ -4183,11 +4195,14 @@ function library:init()
             return
         end
 
-        local mousePosition = InputService:GetMouseLocation()
+        local mousePosition = pointerOf(input)
         local hoverObject = utility:GetHoverObject()
         local hoverDrawing = hoverObject and library.drawings[hoverObject]
+        local primary = input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        updateCursor(mousePosition)
+
+        if primary then
             mb1down = true
             button1down:Fire()
             if hoverDrawing then
@@ -4210,11 +4225,12 @@ function library:init()
             return
         end
 
-        local mousePosition = InputService:GetMouseLocation()
+        local mousePosition = pointerOf(input)
         local hoverObject = utility:GetHoverObject()
         local hoverDrawing = hoverObject and library.drawings[hoverObject]
+        local primary = input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        if primary then
             mb1down = false
             button1up:Fire()
             if hoverDrawing then
@@ -4248,13 +4264,13 @@ function library:init()
             return
         end
 
-        if input.UserInputType ~= Enum.UserInputType.MouseMovement then
+        if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then
             return
         end
 
-        local mousePosition = InputService:GetMouseLocation()
+        local mousePosition = pointerOf(input)
         mousemove:Fire(mousePosition)
-        updateCursor()
+        updateCursor(mousePosition)
 
         if self.CurrentTooltip then
             tooltipObjects.background.Position = ud2(0, mousePosition.X + 14, 0, mousePosition.Y + 14)
@@ -4430,14 +4446,16 @@ function library:init()
     end
 
     local lastRefresh = tick()
+    local statsService = game:GetService('Stats')
+
     utility:Connection(RunService.RenderStepped, function(step)
         library.stats.fps = floor(1 / step)
-        local pingItem = stats.Network.ServerStatsItem['Data Ping']
+        local pingItem = statsService.Network.ServerStatsItem['Data Ping']
         if pingItem then
             library.stats.ping = pingItem:GetValue()
         end
-        library.stats.sendkbps = stats.DataSendKbps
-        library.stats.receivekbps = stats.DataReceiveKbps
+        library.stats.sendkbps = statsService.DataSendKbps
+        library.stats.receivekbps = statsService.DataReceiveKbps
 
         if (tick() - lastRefresh) * 1000 > self.watermark.refreshrate then
             lastRefresh = tick()
@@ -4457,7 +4475,7 @@ function library:init()
 
     self:UpdateThemeColors()
     self.hasInit = true
-    self:SetOpen(false)
+    self:SetOpen(true)
 end
 
 function library:CreateSettingsTab(menu)
