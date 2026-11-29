@@ -1,198 +1,179 @@
-local library = loadstring(game:HttpGet('https://raw.githubusercontent.com/cenobium/eclipse-rework/main/Eclipse.lua'))({
-    cheatname = 'Example',
-    gamename = 'Da Hood',
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cenobium/pepsi-rework/main/Pepsi.lua"))()
+local Wait = library.subs.Wait -- Only returns if the GUI has not been terminated. For 'while Wait() do' loops
+
+local Window = library:CreateWindow({
+Name = "config"
 })
 
-library:init()
-
-local menu = library.NewWindow({
-    title = 'Eclipse | Example',
-    size = UDim2.new(0, 560, 0, 300),
+local GeneralTab = Window:CreateTab({
+Name = "General"
 })
-
-local combat = menu:AddTab('Combat')
-local player = menu:AddTab('Player')
-local visuals = menu:AddTab('Visuals')
-local misc = menu:AddTab('Misc')
-library:CreateSettingsTab(menu)
-
-local aiming = combat:AddSection('Aim', 1)
-local weapon = combat:AddSection('Weapon', 2)
-
-aiming:AddToggle({
-    text = 'Silent Aim',
-    flag = 'silentaim',
-    callback = function(bool)
-        print('silentaim', bool)
-    end,
-}):AddColor({
-    text = 'Silent Aim',
-    flag = 'silentaimcolor',
-    color = Color3.fromRGB(124, 97, 196),
+local FarmingSection = GeneralTab:CreateSection({
+Name = "Farming"
 })
-
-aiming:AddToggle({text = 'Sensitivity', flag = 'sens'}):AddSlider({
-    text = 'Speed',
-    flag = 'aimspeed',
-    min = 1,
-    max = 50,
-    value = 12,
-    increment = 1,
+FarmingSection:AddToggle({
+Name = "EXP Grinder",
+Flag = "FarmingSection_EXPGrinder"
 })
-
-aiming:AddSlider({
-    text = 'Field of View',
-    flag = 'fov',
-    min = 40,
-    max = 120,
-    value = 70,
-    suffix = 'deg',
-    increment = 5,
-    callback = function(value)
-        print('fov slider', value)
-    end,
+FarmingSection:AddToggle({
+Name = "Trick Spammer",
+Flag = "FarmingSection_TrickSpammer",
+Keybind = 1,
+Callback = print
 })
-
-aiming:AddBind({text = 'Aim Key', flag = 'aimkey', bind = Enum.KeyCode.Q, mode = 'hold', nomouse = true})
-
-weapon:AddList({
-    text = 'Weapon',
-    flag = 'weapon',
-    values = {'Revolver', 'Shotgun', 'SMG', 'Silencer'},
-    selected = 'Revolver',
+FarmingSection:AddSlider({
+Name = "Trick Rate",
+Flag = "FarmingSection_TrickRate",
+Value = 0.15,
+Precise = 2,
+Min = 0,
+Max = 1
 })
-
-weapon:AddBox({text = 'Loadout Name', flag = 'loadout'})
-weapon:AddSeparator({text = 'Actions'})
-weapon:AddButton({text = 'Save Loadout', flag = 'saveloadout'}):AddButton({text = 'Reset', flag = 'resetloadout', confirm = true})
-
-local movement = player:AddSection('Movement', 1)
-local exploits = player:AddSection('Exploits', 2)
-
-movement:AddToggle({text = 'Speed', flag = 'speed'}):AddSlider({
-    text = 'Amount',
-    flag = 'speedvalue',
-    min = 16,
-    max = 120,
-    value = 24,
-    increment = 2,
+FarmingSection:AddToggle({
+Name = "TP To Coins",
+Flag = "FarmingSection_TPCoins"
 })
-
-movement:AddToggle({text = 'Bunny Hop', flag = 'bhop'})
-movement:AddToggle({text = 'Anti Fling', flag = 'antifling'})
-
-exploits:AddToggle({
-    text = 'Noclip',
-    flag = 'noclip',
-    callback = function(bool)
-        local character = library.LocalPlayer.Character
-        if character and character:FindFirstChild('HumanoidRootPart') then
-            character.HumanoidRootPart.CanCollide = not bool
-        end
-    end,
+FarmingSection:AddToggle({
+Name = "Collect Coins",
+Flag = "FarmingSection_CollectCoins",
+Callback = print
 })
-
-exploits:AddText({text = 'Hold left ctrl on a slider to type a value.'})
-exploits:AddSeparator({text = 'Fake Lag'})
-exploits:AddToggle({text = 'Enabled', flag = 'fakelag'})
-exploits:AddSlider({text = 'Delay', flag = 'fakelagdelay', min = 0, max = 1, value = 0, increment = .05})
-
-local world = visuals:AddSection('World', 1)
-local esp = visuals:AddSection('ESP', 2)
-
-world:AddToggle({text = 'Fullbright', flag = 'fullbright'}):AddSlider({
-    text = 'Level',
-    flag = 'brightness',
-    min = 1,
-    max = 5,
-    value = 2,
-    increment = .1,
-})
-
-world:AddColor({text = 'Fog Color', flag = 'fogcolor', color = Color3.fromRGB(124, 97, 196)})
-
-esp:AddToggle({text = 'Enabled', flag = 'esp'}):AddBind({text = 'ESP', flag = 'espbind', bind = Enum.KeyCode.X})
-esp:AddToggle({text = 'Boxes', flag = 'espboxes'}):AddColor({
-    text = 'Boxes',
-    flag = 'espboxcolor',
-    color = Color3.fromRGB(124, 97, 196),
-})
-esp:AddToggle({text = 'Names', flag = 'espnames'})
-esp:AddSlider({text = 'Max Distance', flag = 'espdistance', min = 0, max = 1000, value = 500, increment = 10})
-
-local teleport = misc:AddSection('Teleport', 1)
-local safe = misc:AddSection('Locations', 2)
-
-teleport:AddList({
-    text = 'Player',
-    flag = 'targetplayer',
-    values = {'none'},
-})
-
-local function refreshPlayers()
-    local list = library.options.targetplayer
-    list:ClearValues()
-    for _, other in next, game:GetService('Players'):GetPlayers() do
-        if other ~= game:GetService('Players').LocalPlayer then
-            list:AddValue(other.Name)
-        end
-    end
+FarmingSection:AddSlider({
+Name = "Coin Distance",
+Flag = "FarmingSection_CoinDistance",
+Value = 175,
+Min = 0,
+Max = 200,
+Format = function(Value)
+if Value == 0 then
+return "Collection Distance: Infinite"
+else
+return "Collection Distance: " .. tostring(Value)
 end
-
-refreshPlayers()
-game:GetService('Players').PlayerAdded:Connect(refreshPlayers)
-game:GetService('Players').PlayerRemoving:Connect(refreshPlayers)
-
-teleport:AddButton({
-    text = 'Teleport To',
-    callback = function()
-        local target = game:GetService('Players'):FindFirstChild(tostring(library.flags.targetplayer))
-        local character = library.LocalPlayer.Character
-        if target and target.Character and character then
-            local targetRoot = target.Character:FindFirstChild('HumanoidRootPart')
-            local root = character:FindFirstChild('HumanoidRootPart')
-            if targetRoot and root then
-                root.CFrame = targetRoot.CFrame * CFrame.new(0, 0, 3)
-            end
-        end
-    end,
+end
 })
 
-safe:AddList({
-    text = 'Zone',
-    flag = 'zone',
-    values = {'Bank', 'Casino', 'School', 'Playground'},
+local BoardControlSection = GeneralTab:CreateSection({
+Name = "Board Control"
+})
+BoardControlSection:AddToggle({
+Name = "Anti Trip/Ragdoll",
+Flag = "BoardControlSection_AntiTripRagdoll",
+Callback = print
+})
+BoardControlSection:AddToggle({
+Name = "No Wear & Tear",
+Flag = "BoardControlSection_NoWearTear"
+})
+BoardControlSection:AddToggle({
+Name = "No Trick Cooldown",
+Flag = "BoardControlSection_NoTrickCooldown",
+Callback = print
+})
+BoardControlSection:AddToggle({
+Name = "Extend Combo Timout",
+Flag = "BoardControlSection_ExtendComboTimeout"
+})
+BoardControlSection:AddSlider({
+Name = "Timeout Extension",
+Flag = "BoardControlSection_CoinDistance",
+Value = 3,
+Min = 0,
+Max = 20,
+Format = function(Value)
+if Value == 0 then
+return "Combo Timeout: Never"
+else
+return "Combo Timeout: " .. tostring(Value) .. "s"
+end
+end
 })
 
-safe:AddButton({
-    text = 'Teleport',
-    callback = function()
-        local zones = {
-            Bank = Vector3.new(-417, 23, -285),
-            Casino = Vector3.new(-1006, 25, -158),
-            School = Vector3.new(-653, 22, 256),
-            Playground = Vector3.new(-244, 22, -797),
-        }
-        local destination = zones[tostring(library.flags.zone)]
-        local character = library.LocalPlayer.Character
-        if destination and character and character:FindFirstChild('HumanoidRootPart') then
-            character.HumanoidRootPart.CFrame = CFrame.new(destination)
-        end
-    end,
+local MiscSection = GeneralTab:CreateSection({
+Name = "Misc",
+Side = "Right"
+})
+MiscSection:AddToggle({
+Name = "Unlock Gamepasses",
+Flag = "MiscSection_UnlockGamepasses",
+Callback = print
+})
+MiscSection:AddToggle({
+Name = "Auto Compete",
+Flag = "MiscSection_AutoCompete",
+Callback = print
+})
+MiscSection:AddButton({
+Name = "Repair Board",
+Callback = function()
+print("Fixed")
+end
+})
+MiscSection:AddKeybind({
+Name = "Test Key",
+Callback = print
+})
+MiscSection:AddToggle({
+Name = "Test Toggle/Key",
+Keybind = {
+Mode = "Dynamic" -- Dynamic means to use the 'hold' method, if the user keeps the button pressed for longer than 0.65 seconds; else use toggle method
+},
+Callback = print
 })
 
-safe:AddSeparator({text = 'Window'})
-safe:AddButton({text = 'Reset Size', callback = function()
-    menu:SetSize(UDim2.new(0, library.metrics.width, 0, library.metrics.height))
-end})
-safe:AddBind({
-    text = 'Open / Close',
-    flag = 'menukey',
-    bind = Enum.KeyCode.RightShift,
-    nomouse = true,
-    callback = function()
-        library:SetOpen(not library.open)
-    end,
+local FunSection = GeneralTab:CreateSection({
+Name = "Fun Cosmetics"
+})
+FunSection:AddToggle({
+Name = "Ragdoll Assumes Flight",
+Flag = "FunSection_AssumesFlight"
+})
+FunSection:AddToggle({
+Name = "Ragdoll On Player Collision",
+Flag = "FunSection_RagdollOnPlayerCollision"
+})
+FunSection:AddToggle({
+Name = "Un-Ragdoll When Motionless",
+Flag = "FunSection_UnRagdollWhenMotionless"
+})
+FunSection:AddToggle({
+Name = "Extend Ragdoll Duration",
+Flag = "FunSection_ExtendRagdollDuration"
+})
+FunSection:AddSlider({
+Name = "Coin Distance",
+Flag = "FarmingSection_Coin Distance",
+Value = 4,
+Min = 0,
+Max = 60,
+Textbox = true,
+Format = function(Value)
+if Value == 0 then
+return "Ragdoll Extension: Indefinite"
+else
+return "Ragdoll Extension: " .. tostring(Value) .. "s"
+end
+end
 })
 
-library:SendNotification('Eclipse loaded, press RightShift', 4)
+local DropdownSection = GeneralTab:CreateSection({
+Name = "Dropdowns"
+})
+DropdownSection:AddDropdown({
+Name = "Body Part",
+Flag = "DropdownSection_BodyPart",
+List = {"Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"},
+Value = "Head"
+})
+DropdownSection:AddMultiDropdown({
+Name = "Body Parts",
+Flag = "DropdownSection_BodyParts",
+List = {"Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"},
+Value = {"Head", "Torso"}
+})
+DropdownSection:AddButton({
+Name = "Test Notification",
+Callback = function()
+library:Notify("Config saved", 5)
+end
+})
