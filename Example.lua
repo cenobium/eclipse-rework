@@ -49,7 +49,7 @@ aiming:AddSlider({
     suffix = 'deg',
     increment = 5,
     callback = function(value)
-        workspace.CurrentCamera.FieldOfView = value
+        print('fov slider', value)
     end,
 })
 
